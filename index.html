@@ -4,43 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rack</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--chalk:#eef0ee;--ink:#152238;--red:#d13b32;--blue:#2457a6;--yellow:#f0b92b}
+:root{--blue:#1d35d8;--deep:#111f8f;--white:#f4f6ff;--yellow:#ffd23f;--coral:#ff6b57}
 *{box-sizing:border-box;margin:0}
-body{background:var(--chalk);color:var(--ink);font:16px/1.45 Barlow,sans-serif;padding:20px}
-h1,h2,.big{font-family:'Barlow Condensed',sans-serif;line-height:1}
-h1{font-size:56px;margin-bottom:6px}
-h2{font-size:30px;margin:26px 0 8px}
-input,textarea{width:100%;font:inherit;padding:12px;border:0;border-bottom:3px solid var(--ink);background:#fff;margin-top:10px}
-button{font:600 17px Barlow,sans-serif;padding:14px 18px;border:0;border-radius:4px;background:var(--ink);color:#fff;margin:10px 6px 0 0}
-button.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
-.ex{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #c5cbd3}
-.ex button{margin:0;background:var(--blue)}
-.stage{position:relative;height:52vh;background:#000;margin:0 -20px;overflow:hidden}
+body{background:var(--blue);color:var(--white);font:16px/1.45 Figtree,sans-serif;padding:22px 20px 110px}
+h1,h2,.num,.stat b{font-family:'Big Shoulders Display',Impact,sans-serif;line-height:.9;font-weight:900}
+h1{font-size:88px;margin-bottom:18px}
+h2{font-size:38px;margin:30px 0 12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-block:3px solid var(--white)}
+.stat{padding:14px 0}
+.stat b{display:block;font-size:64px;color:var(--yellow)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #ffffff40}
+.row b{font-size:18px;font-weight:800;display:block}
+button{font:800 17px Figtree,sans-serif;padding:15px 22px;border:0;border-radius:40px;background:var(--yellow);color:var(--deep);margin:10px 8px 0 0;transition:transform .1s}
+button:active{transform:scale(.95)}
+button.alt{background:none;color:var(--white);box-shadow:inset 0 0 0 2px var(--white)}
+.row button{margin:0}
+input,textarea,select{width:100%;font:inherit;color:var(--white);background:var(--deep);border:0;border-radius:14px;padding:15px;margin-top:10px}
+::placeholder{color:#b9c2ff}
+nav{position:fixed;left:12px;right:12px;bottom:14px;display:flex;background:var(--deep);border-radius:40px;padding:6px;z-index:2}
+nav button{flex:1;margin:0;background:none;color:var(--white);padding:13px}
+nav button.on{background:var(--white);color:var(--deep)}
+.stage{position:relative;height:46vh;background:#000;margin:-22px -20px 0;overflow:hidden;border-radius:0 0 30px 30px}
 .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .mirror{transform:scaleX(-1)}
-.big{font-size:150px;font-weight:700;text-align:center}
-.plates{display:flex;justify-content:center;gap:5px;height:60px;align-items:center}
-.plates i{width:16px;height:56px;border-radius:4px;background:#c5cbd3}
-.plates i.done{background:var(--red)}
-.plates i.now{background:var(--yellow)}
-p.note{margin-top:8px}
+#ring{width:210px;height:210px;border-radius:50%;margin:8px auto;display:grid;place-items:center;background:conic-gradient(var(--yellow) calc(var(--p,0)*1%),var(--deep) 0)}
+#ring .num{width:174px;height:174px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:120px}
+#status,#sets{text-align:center;font-weight:800;font-size:20px}
+.num{color:var(--yellow)}
+#result .num{font-size:90px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main id="home">
-  <h1>Rack</h1>
-  <p>Lean, strong, visible abs. One set at a time.</p>
+<main id="train">
+  <h1>Train</h1>
+  <div class="stats">
+    <div class="stat"><b id="tSets">0</b>sets today</div>
+    <div class="stat"><b id="tReps">0</b>reps today</div>
+  </div>
   <div id="plan"></div>
-  <h2>Build your plan</h2>
+</main>
+
+<main id="food" hidden>
+  <h1>Food</h1>
+  <div class="stats">
+    <div class="stat"><b id="tCal">0</b>calories today</div>
+    <div class="stat"><b id="tPro">0</b>grams of protein</div>
+  </div>
+  <button id="scanFood">Scan food</button>
+  <div id="meals"></div>
+</main>
+
+<main id="coach" hidden>
+  <h1>Coach</h1>
+  <p>Add your key, show me your equipment, then I'll build your plan.</p>
   <input id="key" type="password" placeholder="Gemini API key">
-  <textarea id="split" rows="2" placeholder="Your split, e.g. push / pull / legs, 5 days"></textarea>
+  <textarea id="split" rows="2" placeholder="Your split, e.g. push / pull / legs"></textarea>
   <textarea id="about" rows="2" placeholder="Experience, injuries, time per session"></textarea>
-  <button class="alt" id="scan">Photograph equipment</button>
+  <button class="alt" id="scanGear">Photograph equipment</button>
   <button id="make">Make my plan</button>
-  <p class="note" id="msg"></p>
+  <p id="msg"></p>
 </main>
 
 <main id="cam" hidden>
@@ -48,16 +73,24 @@ p.note{margin-top:8px}
   <h2 id="title"></h2>
   <p id="cue"></p>
   <div id="work">
-    <div class="big" id="num">0</div>
-    <div class="plates" id="plates"></div>
-    <p class="note" id="status" style="text-align:center"></p>
+    <div id="ring"><div class="num" id="num">0</div></div>
+    <p id="status"></p>
+    <p id="sets"></p>
     <button id="end">End set</button>
     <button class="alt" id="minus">Remove a rep</button>
     <button class="alt" id="flip">Flip camera</button>
   </div>
+  <input id="hint" placeholder="Optional: what and how much, e.g. 200g rice">
   <button id="snap">Take photo</button>
-  <button class="alt" id="back">Done</button>
+  <div id="result" hidden></div>
+  <button class="alt" id="back">Close camera</button>
 </main>
+
+<nav id="nav">
+  <button data-t="train" class="on">Train</button>
+  <button data-t="food">Food</button>
+  <button data-t="coach">Coach</button>
+</nav>
 
 <script type="module">
 import {PoseLandmarker,FilesetResolver,DrawingUtils} from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs';
@@ -66,64 +99,90 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{retur
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
 const say=t=>window.Voice?.say(String(t));
+const today=()=>new Date().toDateString();
+const todays=k=>load(k,[]).filter(x=>x.date===today());
+const sum=(a,k)=>Math.round(a.reduce((t,x)=>t+(+x[k]||0),0));
 
-// joints (left side), bent angle, straight angle, resting position
+const flat=p=>p.tilt<35, upright=p=>p.tilt>55;
 const MOVES={
- squat:[[23,25,27],100,155,'high'], lunge:[[23,25,27],105,155,'high'],
- curl:[[11,13,15],65,145,'high'], press:[[11,13,15],95,150,'high'],
- pull:[[11,13,15],85,145,'high'], hinge:[[11,23,25],115,160,'high'],
- raise:[[23,11,13],35,70,'low'], crunch:[[11,23,25],105,125,'high'],
- legraise:[[11,23,25],110,155,'high'], hold:[[11,23,27],0,150,'high']
+ pushup:[[11,13,15],100,150,'high',p=>flat(p)&&p.hip>140&&p.wy>p.sy],
+ bench:[[11,13,15],95,150,'high',p=>flat(p)&&p.wy<p.sy],
+ overhead:[[11,13,15],90,150,'high',p=>upright(p)&&p.wy<p.ey+.03],
+ curl:[[11,13,15],65,145,'high',p=>upright(p)&&p.arm<40],
+ row:[[11,13,15],90,145,'high',p=>p.wy>p.sy],
+ pulldown:[[11,13,15],85,140,'high',p=>upright(p)&&p.wy<p.ey],
+ squat:[[23,25,27],100,155,'high',p=>p.tilt>35&&p.ay>p.hy],
+ lunge:[[23,25,27],105,155,'high',p=>upright(p)&&p.ay>p.hy],
+ hinge:[[11,23,25],115,160,'high',p=>p.knee>125&&p.ay>p.hy],
+ raise:[[23,11,13],35,70,'low',p=>upright(p)&&p.elbow>125],
+ crunch:[[11,23,25],105,125,'high',p=>p.tilt<60&&p.knee<140],
+ legraise:[[11,23,25],110,150,'high',p=>flat(p)||p.wy<p.sy],
+ hold:[[11,23,27],0,150,'high',p=>flat(p)&&p.hip>150]
 };
-
-let photos=[],pose,stream,facing='user',ex=null,running=false;
-let reps=0,set=0,away=false,smooth=null,lastRep=0,restUntil=0,holdT=0,lastT=0;
-
-$('key').value=load('key','');
-$('split').value=load('split','');
-$('about').value=load('about','');
-
-function showPlan(){
-  const p=load('plan',null); if(!p)return;
-  const log=load('log',[]);
-  $('plan').innerHTML=p.days.map((d,i)=>`<h2>${esc(d.name)}</h2>`+d.exercises.map((e,j)=>
-    `<div class="ex"><span><b>${esc(e.name)}</b><br>${+e.sets} sets of ${+e.reps}${e.move==='hold'?' seconds':''}</span><button data-d="${i}" data-e="${j}">Start</button></div>`).join('')).join('')
-    +`<p class="note">${log.filter(l=>l.date===new Date().toDateString()).length} sets done today</p>`;
+function kind(e){
+  const n=e.name.toLowerCase();
+  if(e.move==='press')return /push.?up/.test(n)?'pushup':/bench|floor|chest/.test(n)?'bench':'overhead';
+  if(e.move==='pull')return /down|pull.?up|chin/.test(n)?'pulldown':'row';
+  return MOVES[e.move]?e.move:'curl';
 }
-$('plan').onclick=e=>{
-  const b=e.target.closest('button'); if(!b)return;
-  open(load('plan').days[b.dataset.d].exercises[b.dataset.e]);
+
+let tab='train',mode,photos=[],meal,pose,stream,facing,ex,running,lastT;
+let reps=0,set=0,restUntil=0,lastRep=0,ready,away,awayAt,smooth,since,hits,bad,holdT;
+const reset=()=>{ready=away=false;smooth=null;since=hits=bad=holdT=0};
+['key','split','about'].forEach(k=>$(k).value=load(k,''));
+
+function render(){
+  const log=todays('log'),food=todays('food'),p=load('plan',null);
+  $('tSets').textContent=log.length; $('tReps').textContent=sum(log,'reps');
+  $('tCal').textContent=sum(food,'calories'); $('tPro').textContent=sum(food,'protein');
+  $('plan').innerHTML=p?p.days.map((d,i)=>`<h2>${esc(d.name)}</h2>`+d.exercises.map((e,j)=>
+    `<div class="row"><span><b>${esc(e.name)}</b>${+e.sets} sets of ${+e.reps}${e.move==='hold'?' seconds':''}</span><button data-d="${i}" data-e="${j}">Start</button></div>`).join('')).join('')
+    :'<h2>No plan yet</h2><p>Open Coach to build one from your equipment.</p>';
+  $('meals').innerHTML=food.map((f,i)=>`<div class="row"><span><b>${esc(f.name)}</b>${f.calories} cal, ${f.protein}g protein, ${f.carbs}g carbs, ${f.fat}g fat</span><button class="alt" data-i="${i}">Remove</button></div>`).join('')||'<p style="margin-top:20px">Scan your first meal of the day.</p>';
+}
+function show(id){
+  ['train','food','coach','cam'].forEach(x=>$(x).hidden=x!==id);
+  $('nav').hidden=id==='cam';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));
+  scrollTo(0,0); render();
+}
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(t)show(tab=t)};
+$('plan').onclick=e=>{const b=e.target.closest('button');if(b)open('train',load('plan').days[b.dataset.d].exercises[b.dataset.e])};
+$('meals').onclick=e=>{
+  const i=e.target.dataset.i; if(i===undefined)return;
+  const all=load('food',[]); all.splice(all.indexOf(all.filter(x=>x.date===today())[i]),1);
+  save('food',all); render();
 };
 
-async function open(e){
-  ex=e; reps=set=0; away=false; smooth=null; restUntil=0; holdT=0;
-  $('home').hidden=true; $('cam').hidden=false;
-  $('work').hidden=!e; $('snap').hidden=!!e;
-  $('title').textContent=e?e.name:'Show me your equipment';
-  $('cue').textContent=e?e.cue+' Stand side-on with your whole body in frame.':'Up to 4 photos.';
-  facing=e?'user':'environment';
+async function open(m,e){
+  mode=m; ex=e; reps=set=restUntil=0; reset(); meal=null;
+  show('cam');
+  $('work').hidden=m!=='train'; $('snap').hidden=m==='train';
+  $('hint').hidden=m!=='food'; $('hint').value=''; $('result').hidden=true;
+  $('title').textContent=m==='train'?e.name:m==='food'?'Show me the food':'Show me your equipment';
+  $('cue').textContent=m==='train'?e.cue+' Phone side-on, whole body in frame.':m==='food'?'Fill the frame, in good light.':'Up to 4 photos.';
+  facing=m==='train'?'user':'environment';
   draw();
   try{
     await startCam();
-    if(e){
-      $('status').textContent='Loading tracker…';
-      if(!pose){
-        const f=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-        pose=await PoseLandmarker.createFromOptions(f,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO'});
-      }
-      $('status').textContent='Go';
-      if(!running){running=true;requestAnimationFrame(loop)}
+    if(m!=='train')return;
+    $('status').textContent='Loading tracker…';
+    if(!pose){
+      const f=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      const make=delegate=>PoseLandmarker.createFromOptions(f,{baseOptions:{delegate,modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO',minPoseDetectionConfidence:.6,minTrackingConfidence:.6});
+      pose=await make('GPU').catch(()=>make('CPU'));
     }
+    if(!running){running=true;requestAnimationFrame(loop)}
   }catch(err){$('cue').textContent='Camera or tracker failed: '+err.message}
 }
-
 async function startCam(){
   stream?.getTracks().forEach(t=>t.stop());
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:640,height:480}});
+  if($('cam').hidden){stream.getTracks().forEach(t=>t.stop());return}
   $('v').srcObject=stream; await $('v').play();
+  $('c').getContext('2d').clearRect(0,0,$('c').width,$('c').height);
   $('stage').classList.toggle('mirror',facing==='user');
 }
-
 function angle(a,b,c){
   const w=$('v').videoWidth,h=$('v').videoHeight;
   let d=Math.abs(Math.atan2((c.y-b.y)*h,(c.x-b.x)*w)-Math.atan2((a.y-b.y)*h,(a.x-b.x)*w))*180/Math.PI;
@@ -131,102 +190,143 @@ function angle(a,b,c){
 }
 
 function loop(t){
-  if($('cam').hidden||!ex){running=false;return}
+  if($('cam').hidden||mode!=='train'||!ex){running=false;return}
   requestAnimationFrame(loop);
   const v=$('v'),c=$('c');
   if(!v.videoWidth||v.currentTime===lastT)return;
   lastT=v.currentTime;
   c.width=v.videoWidth; c.height=v.videoHeight;
-  const lm=pose.detectForVideo(v,t).landmarks[0];
+  const lm=pose.detectForVideo(v,t).landmarks[0], now=Date.now();
   if(restUntil){
-    const left=Math.ceil((restUntil-Date.now())/1000);
+    const left=Math.ceil((restUntil-now)/1000);
     if(left>0){$('status').textContent=`Rest ${left}s`;return}
-    restUntil=0; reps=0; holdT=0; away=false; smooth=null; say('Go'); draw();
+    restUntil=0; reps=0; reset(); draw();
   }
-  if(!lm){$('status').textContent='Step into frame';holdT=0;return}
-  const g=c.getContext('2d'),du=new DrawingUtils(g);
-  du.drawConnectors(lm,PoseLandmarker.POSE_CONNECTIONS,{color:'#f0b92b',lineWidth:3});
-  const [ids,lo,hi,rest]=MOVES[ex.move]||MOVES.curl;
+  if(reps&&now-lastRep>10000){endSet();return}
+  if(!lm){lost('Step into frame');return}
+  new DrawingUtils(c.getContext('2d')).drawConnectors(lm,PoseLandmarker.POSE_CONNECTIONS,{color:'#ffd23f',lineWidth:3});
+  const [ids,lo,hi,rest,check]=MOVES[kind(ex)];
   const vis=a=>Math.min(...a.map(i=>lm[i].visibility));
-  const right=ids.map(i=>i+1), side=vis(ids)>=vis(right)?ids:right;
-  if(vis(side)<0.5){$('status').textContent="I can't see that joint clearly";holdT=0;return}
-  const raw=angle(...side.map(i=>lm[i]));
+  const s=vis(ids)>=vis(ids.map(i=>i+1))?0:1;
+  const [S,E,W,H,K,A]=[11,13,15,23,25,27].map(i=>lm[i+s]);
+  if(vis([11+s,23+s,...ids.map(i=>i+s)])<0.65){lost("I can't see you clearly");return}
+  const p={tilt:Math.atan2(Math.abs(S.y-H.y)*c.height,Math.abs(S.x-H.x)*c.width)*180/Math.PI,
+    hip:angle(S,H,K),knee:angle(H,K,A),elbow:angle(S,E,W),arm:angle(H,S,E),sy:S.y,ey:E.y,wy:W.y,hy:H.y,ay:A.y};
+  if(!check(p)){lost('Get into position');return}
+  bad=0;
+  const raw=angle(...ids.map(i=>lm[i+s]));
   smooth=smooth===null?raw:smooth*0.6+raw*0.4;
+  const atRest=rest==='high'?smooth>hi:smooth<lo, moved=rest==='high'?smooth<lo:smooth>hi;
+  if(!ready){
+    since=atRest?since||now:0;
+    $('status').textContent='Hold your start position';
+    if(since&&now-since>1000){ready=true;say('Ready')}
+    return;
+  }
   $('status').textContent='Tracking';
   if(ex.move==='hold'){
-    const now=Date.now();
-    if(smooth>hi){
-      if(holdT&&now-holdT>=1000){reps++;holdT=now;lastRep=now;draw()}
-      holdT=holdT||now;
-    }else holdT=0;
+    holdT=holdT||now;
+    if(now-holdT>=1000){reps++;holdT=now;lastRep=now;draw()}
   }else{
-    const moved=rest==='high'?smooth<lo:smooth>hi;
-    const returned=rest==='high'?smooth>hi:smooth<lo;
-    if(moved)away=true;
-    if(away&&returned&&Date.now()-lastRep>800){away=false;reps++;lastRep=Date.now();say(reps);draw()}
+    hits=(away?atRest:moved)?hits+1:0;
+    if(hits>=3){
+      hits=0;
+      if(!away){away=true;awayAt=now}
+      else{
+        away=false;
+        if(now-awayAt>250&&now-awayAt<8000&&now-lastRep>800){reps++;lastRep=now;say(reps);draw()}
+      }
+    }
   }
-  if(reps&&(reps>=ex.reps||Date.now()-lastRep>10000))endSet();
+  if(reps>=ex.reps)endSet();
 }
-
+function lost(text){
+  $('status').textContent=text;
+  holdT=hits=since=0;
+  if(++bad>8){ready=away=false;smooth=null}
+}
 function draw(){
   $('num').textContent=reps;
-  $('plates').innerHTML=ex?Array.from({length:ex.sets},(_,i)=>`<i class="${i<set?'done':i===set?'now':''}"></i>`).join(''):'';
+  $('ring').style.setProperty('--p',ex?Math.min(100,reps/ex.reps*100):0);
+  $('sets').textContent=ex?`${set} of ${ex.sets} sets done`:'';
 }
-
 function endSet(){
-  if(!reps||set>=ex.sets)return;
-  const log=load('log',[]);
-  log.push({date:new Date().toDateString(),name:ex.name,reps});
-  save('log',log.slice(-500));
+  if(!reps||!ex)return;
+  save('log',[...load('log',[]),{date:today(),name:ex.name,reps}].slice(-500));
   set++; draw();
-  if(set>=ex.sets){say('Exercise done');$('status').textContent='All sets done';reps=0;ex.sets=set;restUntil=Date.now()+1e9;pose&&(ex=null)}
+  if(set>=ex.sets){say('Exercise done');$('status').textContent='All sets done';ex=null}
   else{say('Set done. Rest.');restUntil=Date.now()+ex.rest*1000}
 }
 
-$('end').onclick=()=>ex&&!restUntil&&endSet();
-$('minus').onclick=()=>{if(reps){reps--;draw()}};
-$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';startCam()};
-$('scan').onclick=()=>open(null);
-$('snap').onclick=()=>{
+async function ask(prompt,images){
+  const key=load('key',''), base='https://generativelanguage.googleapis.com/v1beta/';
+  if(!key)throw Error('Add your Gemini key in Coach first.');
+  const list=await (await fetch(base+'models?pageSize=200&key='+key)).json();
+  if(list.error)throw Error(list.error.message);
+  const ver=n=>parseFloat(n.split('-')[1]);
+  const models=list.models.map(m=>m.name).filter(n=>/gemini-[\d.]+-flash(-lite)?$/.test(n)).sort((a,b)=>ver(b)-ver(a));
+  let error='No model available';
+  for(const m of models.slice(0,5)){
+    const r=await (await fetch(`${base}${m}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      contents:[{parts:[{text:prompt},...images.map(data=>({inlineData:{mimeType:'image/jpeg',data}}))]}],
+      generationConfig:{responseMimeType:'application/json'}})})).json();
+    if(r.error){error=r.error.message;continue}
+    return JSON.parse(r.candidates[0].content.parts.map(p=>p.text||'').join(''));
+  }
+  throw Error(error);
+}
+
+$('snap').onclick=async()=>{
   const v=$('v'),c=document.createElement('canvas');
+  if(!v.videoWidth)return;
   c.width=v.videoWidth; c.height=v.videoHeight;
   c.getContext('2d').drawImage(v,0,0);
-  photos=[...photos,c.toDataURL('image/jpeg',.8).split(',')[1]].slice(-4);
-  $('cue').textContent=`${photos.length} of 4 saved`;
+  const img=c.toDataURL('image/jpeg',.85).split(',')[1];
+  if(mode==='gear'){
+    photos=[...photos,img].slice(-4);
+    $('cue').textContent=`${photos.length} of 4 saved`;return;
+  }
+  $('snap').disabled=true; $('result').hidden=true; $('cue').textContent='Working it out…';
+  try{
+    const f=await ask(`Estimate the nutrition of the whole portion of food in this photo. User note: ${$('hint').value||'none'}. Reply as JSON: {"name":"","calories":0,"protein":0,"carbs":0,"fat":0}. Grams for macros. If there is no food, use name "".`,[img]);
+    if(!f.name)throw Error('I could not find food in that photo. Try again.');
+    meal=f;
+    $('result').innerHTML=`<h2>${esc(f.name)}</h2><div class="num">${Math.round(f.calories)}</div><p>calories, ${Math.round(f.protein)}g protein, ${Math.round(f.carbs)}g carbs, ${Math.round(f.fat)}g fat</p>
+      <select id="portion"><option value="0.5">Half this portion</option><option value="1" selected>This portion</option><option value="1.5">One and a half</option><option value="2">Double</option></select><button id="add">Add to today</button>`;
+    $('result').hidden=false; $('cue').textContent='This is an estimate. Adjust the portion if needed.';
+  }catch(err){$('cue').textContent=err.message}
+  $('snap').disabled=false;
 };
-$('back').onclick=()=>{
+$('result').onclick=e=>{
+  if(e.target.id!=='add'||!meal)return;
+  const n=+$('portion').value, item={date:today(),name:meal.name};
+  ['calories','protein','carbs','fat'].forEach(k=>item[k]=Math.round((+meal[k]||0)*n));
+  save('food',[...load('food',[]),item].slice(-500));
+  meal=null; close();
+};
+function close(){
   stream?.getTracks().forEach(t=>t.stop());
-  $('cam').hidden=true; $('home').hidden=false;
+  show(tab);
   $('msg').textContent=photos.length?`${photos.length} equipment photos ready`:'';
-  showPlan();
-};
+}
+$('back').onclick=close;
+$('scanFood').onclick=()=>open('food');
+$('scanGear').onclick=()=>open('gear');
+$('end').onclick=()=>!restUntil&&endSet();
+$('minus').onclick=()=>{if(reps){reps--;draw()}};
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';reset();startCam()};
+['key','split','about'].forEach(k=>$(k).onchange=()=>save(k,$(k).value.trim()));
 
 $('make').onclick=async()=>{
-  const key=$('key').value.trim();
-  ['key','split','about'].forEach(k=>save(k,$(k).value.trim()));
-  if(!key||!photos.length){$('msg').textContent='Add your key and at least one equipment photo.';return}
+  if(!photos.length){$('msg').textContent='Photograph your equipment first.';return}
   $('make').disabled=true; $('msg').textContent='Building your plan…';
-  const base='https://generativelanguage.googleapis.com/v1beta/';
-  const prompt=`You are a strength coach. Goal: lean, aesthetic physique with developed abs. Split: ${$('split').value||'push pull legs'}. About me: ${$('about').value||'not given'}. Use ONLY equipment visible in the photos, plus bodyweight. Include abs work at least 3 times a week. Reply as JSON: {"days":[{"name":"","exercises":[{"name":"","sets":3,"reps":10,"rest":90,"move":"","cue":"one short form tip."}]}]}. "move" must be one of ${Object.keys(MOVES).join(', ')}; pick only exercises that fit one. For "hold", reps means seconds.`;
   try{
-    const list=await (await fetch(base+'models?pageSize=200&key='+key)).json();
-    if(list.error)throw Error(list.error.message);
-    const ver=n=>parseFloat(n.split('-')[1]);
-    const models=list.models.map(m=>m.name).filter(n=>/gemini-[\d.]+-flash(-lite)?$/.test(n)).sort((a,b)=>ver(b)-ver(a));
-    let plan,error='No model available';
-    for(const m of models.slice(0,5)){
-      const r=await (await fetch(`${base}${m}:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        contents:[{parts:[{text:prompt},...photos.map(data=>({inlineData:{mimeType:'image/jpeg',data}}))]}],
-        generationConfig:{responseMimeType:'application/json'}})})).json();
-      if(r.error){error=r.error.message;continue}
-      plan=JSON.parse(r.candidates[0].content.parts.map(p=>p.text||'').join('')); break;
-    }
-    if(!plan)throw Error(error);
-    save('plan',plan); showPlan(); $('msg').textContent='Plan ready, at the top of this screen.';
+    const plan=await ask(`You are a strength coach. Goal: lean, aesthetic physique with developed abs. Split: ${$('split').value||'push pull legs'}. About me: ${$('about').value||'not given'}. Use ONLY equipment visible in the photos, plus bodyweight. Include abs work at least 3 times a week. Reply as JSON: {"days":[{"name":"","exercises":[{"name":"","sets":3,"reps":10,"rest":90,"move":"","cue":"one short form tip."}]}]}. "move" must be one of ${Object.keys(MOVES).join(', ')}; pick only exercises that fit one. For "hold", reps means seconds.`,photos);
+    save('plan',plan); render(); $('msg').textContent='Plan ready. Open Train.';
   }catch(err){$('msg').textContent='Could not make the plan: '+err.message}
   $('make').disabled=false;
 };
-showPlan();
+render();
 </script>
 </body>
 </html>
